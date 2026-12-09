@@ -1,1 +1,30 @@
-
+name: MediPredict AI Model Training
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  train-models:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Train Disease Prediction Models
+        run: |
+          python train_models.py
+      - name: Upload Training Results
+        uses: actions/upload-artifact@v4
+        with:
+          name: medipredict-models-and-results
+          path: |
+            models/
+            model_results.csv
+          retention-days: 30
