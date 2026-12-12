@@ -42,6 +42,29 @@ algorithms = {
 def prepare_target(y, disease):
     y = y.iloc[:, 0]
     if disease == "Heart Disease":
+        numeric_y = pd.to_numeric(y, errors="coerce")
+        return numeric_y.gt(0).where(numeric_y.notna())
+    values = y.astype(str).str.strip().str.lower()
+    positive_values = {
+        "positive", "yes", "1", "true",
+        "tested_positive", "m"
+    }
+    negative_values = {
+        "negative", "no", "0", "false",
+        "tested_negative", "b"
+    }
+    unique_values = set(values.dropna().unique())
+    if not unique_values.issubset(
+        positive_values | negative_values
+    ):
+        raise ValueError(
+            f"Unexpected target labels for {disease}: {unique_values}"
+        )
+    return values.map(
+        lambda x: 1 if x in positive_values else 0
+    )
+    y = y.iloc[:, 0]
+    if disease == "Heart Disease":
         return (pd.to_numeric(y, errors="coerce") > 0).astype(int)
     values = y.astype(str).str.strip().str.lower()
     positive_values = {
